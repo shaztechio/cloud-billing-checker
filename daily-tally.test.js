@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   buildSlackPayload,
   computeSummary,
+  fetchBlacksmith,
   fetchGitHubBilling,
   main,
   parseBlacksmithStorage,
@@ -199,6 +200,43 @@ describe("Blacksmith parsing", () => {
   it("parses storage dict and array variants", () => {
     assert.ok(Math.abs(parseBlacksmithStorage({ storage_gb_months: 10, cost: 3.25 }) - 3.25) < 1e-9);
     assert.ok(Math.abs(parseBlacksmithStorage([{ amount: 1.5 }, { estimated_cost: 0.5 }]) - 2.0) < 1e-9);
+  });
+
+  it("logs in non-interactively via stdin using GITHUB_ORG fallback and parses usage + storage", () => {
+    const calls = [];
+    const responses = [
+      { status: 0, stdout: "", stderr: "" },
+      { status: 0, stdout: JSON.stringify({ data: [{ runner_type: "ubuntu", cost: 4.5 }] }), stderr: "" },
+      { status: 0, stdout: JSON.stringify({ data: [{ runner_type: "ubuntu", cost: 0.75 }] }), stderr: "" },
+      { status: 0, stdout: JSON.stringify({ cost: 1.25 }), stderr: "" },
+    ];
+    const mockSpawn = (bin, args, options) => {
+      calls.push({ bin, args, options });
+      return responses.shift();
+    };
+
+    const res = fetchBlacksmith(
+      parseIsoDate("2026-12-20"),
+      { BLACKSMITH_API_TOKEN: "bs-token", GITHUB_ORG: "shaztechio" },
+      mockSpawn
+    );
+
+    assert.equal(res.error, null);
+    assert.equal(res.skipped, false);
+    assert.deepEqual(calls[0].args, [
+      "auth",
+      "login",
+      "--api-token",
+      "-",
+      "--non-interactive",
+      "--organization",
+      "shaztechio",
+    ]);
+    assert.equal(calls[0].options.input, "bs-token\n");
+    assert.ok(Math.abs(res.mtdCost - 5.75) < 1e-9);
+    assert.ok(Math.abs(res.yesterdayCost - 0.75) < 1e-9);
+    assert.ok(Math.abs(res.breakdown.ubuntu - 4.5) < 1e-9);
+    assert.ok(Math.abs(res.breakdown["Storage (Sticky Disks/Cache)"] - 1.25) < 1e-9);
   });
 });
 

@@ -64,4 +64,4 @@ and posts a daily Slack Block Kit digest via Incoming Webhook. No `npm install` 
    npm run secrets:sync
    ```
    Run `node sync-secrets.js --help` for custom options such as `--repo` or `--env`.
-3. The workflow in `.github/workflows/daily-billing-tally.yml` runs daily at **00:00 UTC (08:00 AM UTC+8)** on Node.js 22. You can also trigger it manually from the **Actions** tab with `dry_run: true` to test.
+3. The workflow in `.github/workflows/daily-billing-tally.yml` runs daily at **00:00 UTC (08:00 AM UTC+8)** on Node.js 24. You can also trigger it manually from the **Actions** tab with `dry_run: true` to test.

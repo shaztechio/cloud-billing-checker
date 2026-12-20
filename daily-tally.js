@@ -463,8 +463,8 @@ export function parseBlacksmithStorage(payload) {
   return 0;
 }
 
-function runBlacksmithJson(bin, args, env, timeoutMs = 60000) {
-  const proc = spawnSync(bin, args, {
+function runBlacksmithJson(bin, args, env, timeoutMs = 60000, runSpawn = spawnSync) {
+  const proc = runSpawn(bin, args, {
     encoding: "utf8",
     env,
     timeout: timeoutMs,
@@ -485,7 +485,7 @@ function runBlacksmithJson(bin, args, env, timeoutMs = 60000) {
   }
 }
 
-export function fetchBlacksmith(asOf, env = process.env) {
+export function fetchBlacksmith(asOf, env = process.env, runSpawn = spawnSync) {
   const name = "Blacksmith.sh";
   if (!isTruthy(env.BLACKSMITH_ENABLED, true)) {
     return makeResult({ name, skipped: true, notes: ["Disabled via BLACKSMITH_ENABLED"] });
@@ -497,12 +497,12 @@ export function fetchBlacksmith(asOf, env = process.env) {
   if (apiToken) childEnv.BLACKSMITH_API_TOKEN = apiToken;
 
   const notes = [];
-  const org = (env.BLACKSMITH_ORG || "").trim();
+  const org = (env.BLACKSMITH_ORG || env.GITHUB_ORG || "").trim();
   if (apiToken && org) {
-    const login = spawnSync(
+    const login = runSpawn(
       bin,
-      ["auth", "login", "--api-token", "--non-interactive", "--organization", org],
-      { encoding: "utf8", env: childEnv, timeout: 30000 }
+      ["auth", "login", "--api-token", "-", "--non-interactive", "--organization", org],
+      { encoding: "utf8", input: `${apiToken}\n`, env: childEnv, timeout: 30000 }
     );
     if (login.error?.code === "ENOENT") {
       return makeResult({
@@ -522,14 +522,18 @@ export function fetchBlacksmith(asOf, env = process.env) {
     const mtdPayload = runBlacksmithJson(
       bin,
       ["usage", "--since", `${asOf.day}d`, "--breakdown-by", "runner_type", "--format", "json"],
-      childEnv
+      childEnv,
+      60000,
+      runSpawn
     );
     ({ total: mtdCost, breakdown } = parseBlacksmithUsage(mtdPayload));
 
     const yPayload = runBlacksmithJson(
       bin,
       ["usage", "--since", "1d", "--breakdown-by", "runner_type", "--format", "json"],
-      childEnv
+      childEnv,
+      60000,
+      runSpawn
     );
     ({ total: yesterdayCost } = parseBlacksmithUsage(yPayload));
   } catch (err) {
@@ -546,7 +550,9 @@ export function fetchBlacksmith(asOf, env = process.env) {
     const storagePayload = runBlacksmithJson(
       bin,
       ["usage", "storage", "--since", `${asOf.day}d`, "--format", "json"],
-      childEnv
+      childEnv,
+      60000,
+      runSpawn
     );
     const storageCost = parseBlacksmithStorage(storagePayload);
     if (storageCost > 0) {
