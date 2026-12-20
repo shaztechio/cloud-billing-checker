@@ -13,15 +13,15 @@ and posts a daily Slack Block Kit digest via Incoming Webhook. No `npm install` 
 
 | Variable | Where to get it / required permission |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare API Token with **Account → Billing: Read** |
-| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare Account ID |
+| `CLOUDFLARE_API_TOKEN` | [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens) → **Create Token** → **Create Custom Token** with **Account → Billing: Read** |
+| `CLOUDFLARE_ACCOUNT_ID` | [Cloudflare Dashboard](https://dash.cloudflare.com/) — copy the 32-char ID from the URL (`dash.cloudflare.com/<ACCOUNT_ID>`) or right sidebar ([guide](https://developers.cloudflare.com/fundamentals/get-started/basic-tasks/find-account-and-zone-ids/)) |
 | `CLOUDFLARE_INCLUDE_SUBSCRIPTIONS` | `true` (default) to include fixed monthly plan fees, or `false` |
 | `GITHUB_PERSONAL_USER` | Defaults to `shazron` |
-| `GITHUB_PERSONAL_TOKEN` | Fine-grained PAT with **Plan (read)** (or fallback `GITHUB_TOKEN`) |
+| `GITHUB_PERSONAL_TOKEN` | [New Fine-grained PAT](https://github.com/settings/personal-access-tokens/new) → **Account permissions → Plan: Read-only** (or fallback `GITHUB_TOKEN`) |
 | `GITHUB_ORG` | Defaults to `shaztechio` |
-| `GITHUB_ORG_TOKEN` | PAT with org **Billing (read)** / org owner access (or fallback `GITHUB_TOKEN`) |
-| `BLACKSMITH_API_TOKEN` | Created via `blacksmith org-token create` (optional if logged in interactively) |
-| `SLACK_WEBHOOK_URL` | Slack Incoming Webhook URL for the target channel |
+| `GITHUB_ORG_TOKEN` | [New Fine-grained PAT](https://github.com/settings/personal-access-tokens/new) (Resource owner: `shaztechio`, org **Billing: Read-only**) or [Classic PAT](https://github.com/settings/tokens/new) with org billing / owner access (or fallback `GITHUB_TOKEN`) |
+| `BLACKSMITH_API_TOKEN` | Run `blacksmith org-token create --label daily-billing-tally` (authenticates via [Blacksmith Dashboard](https://app.blacksmith.sh/); see [Blacksmith Docs](https://docs.blacksmith.sh/) to install the CLI; optional if logged in interactively) |
+| `SLACK_WEBHOOK_URL` | [Slack API Apps](https://api.slack.com/apps) → **Create New App** → **Incoming Webhooks** → toggle **On** → **Add New Webhook to Workspace** ([guide](https://api.slack.com/messaging/webhooks)) |
 | `MONTHLY_BUDGET_USD` | Optional total monthly budget in USD (`:warning:` at 80%, `:rotating_light:` at 100%) |
 
 ## Local Quick Start
@@ -52,9 +52,16 @@ and posts a daily Slack Block Kit digest via Incoming Webhook. No `npm install` 
 2. Add the following repository **Secrets** under **Settings → Secrets and variables → Actions**:
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
-   - `GITHUB_PERSONAL_TOKEN`
-   - `GITHUB_ORG_TOKEN`
+   - `GH_PERSONAL_TOKEN` (mapped to `GITHUB_PERSONAL_TOKEN` in the workflow — GitHub reserves the `GITHUB_` secret prefix)
+   - `GH_ORG_TOKEN` (mapped to `GITHUB_ORG_TOKEN` in the workflow)
    - `BLACKSMITH_API_TOKEN`
    - `SLACK_WEBHOOK_URL`
    - `MONTHLY_BUDGET_USD` (optional)
+
+   You can sync them directly from `.env` using the [GitHub CLI (`gh`)](https://cli.github.com/) (after `gh auth login`):
+   ```powershell
+   npm run secrets:dry-run
+   npm run secrets:sync
+   ```
+   Run `node sync-secrets.js --help` for custom options such as `--repo` or `--env`.
 3. The workflow in `.github/workflows/daily-billing-tally.yml` runs daily at **00:00 UTC (08:00 AM UTC+8)** on Node.js 22. You can also trigger it manually from the **Actions** tab with `dry_run: true` to test.

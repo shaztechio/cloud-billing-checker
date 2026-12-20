@@ -35,9 +35,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_INCLUDE_SUBSCRIPTIONS: 'true'
           GITHUB_PERSONAL_USER: shazron
-          GITHUB_PERSONAL_TOKEN: ${{ secrets.GITHUB_PERSONAL_TOKEN }}
+          GITHUB_PERSONAL_TOKEN: ${{ secrets.GH_PERSONAL_TOKEN }}
           GITHUB_ORG: shaztechio
-          GITHUB_ORG_TOKEN: ${{ secrets.GITHUB_ORG_TOKEN }}
+          GITHUB_ORG_TOKEN: ${{ secrets.GH_ORG_TOKEN }}
           BLACKSMITH_API_TOKEN: ${{ secrets.BLACKSMITH_API_TOKEN }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           MONTHLY_BUDGET_USD: ${{ secrets.MONTHLY_BUDGET_USD }}

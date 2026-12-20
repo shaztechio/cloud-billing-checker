@@ -8,6 +8,8 @@
   "scripts": {
     "start": "node daily-tally.js",
     "dry-run": "node daily-tally.js --dry-run",
-    "test": "node --test"
+    "test": "node --test",
+    "secrets:dry-run": "node sync-secrets.js --dry-run --rename-github --skip CLOUDFLARE_INCLUDE_SUBSCRIPTIONS,GITHUB_PERSONAL_USER,GITHUB_ORG",
+    "secrets:sync": "node sync-secrets.js --rename-github --skip CLOUDFLARE_INCLUDE_SUBSCRIPTIONS,GITHUB_PERSONAL_USER,GITHUB_ORG"
   }
 }
