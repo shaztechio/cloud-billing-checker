@@ -19,8 +19,8 @@ and posts a daily Slack Block Kit digest via Incoming Webhook. No `npm install` 
 | `GITHUB_PERSONAL_USER` | Defaults to `shazron` |
 | `GITHUB_PERSONAL_TOKEN` | [New Fine-grained PAT](https://github.com/settings/personal-access-tokens/new) → **Account permissions → Plan: Read-only** (or fallback `GITHUB_TOKEN`) |
 | `GITHUB_ORG` | Defaults to `shaztechio` |
-| `GITHUB_ORG_TOKEN` | [New Fine-grained PAT](https://github.com/settings/personal-access-tokens/new) (Resource owner: `shaztechio`, org **Billing: Read-only**) or [Classic PAT](https://github.com/settings/tokens/new) with org billing / owner access (or fallback `GITHUB_TOKEN`) |
-| `BLACKSMITH_API_TOKEN` | Run `blacksmith org-token create --label daily-billing-tally` (authenticates via [Blacksmith Dashboard](https://app.blacksmith.sh/); see [Blacksmith Docs](https://docs.blacksmith.sh/) to install the CLI; optional if logged in interactively) |
+| `GITHUB_ORG_TOKEN` | [New Fine-grained PAT](https://github.com/settings/personal-access-tokens/new) → set **Resource owner** to `shaztechio` → **Organization permissions → Administration: Read-only** (requires org owner / billing manager role), or [Classic PAT](https://github.com/settings/tokens/new) with `read:org` / `admin:org` (or fallback `GITHUB_TOKEN`) |
+| `BLACKSMITH_API_TOKEN` | Create an API / org token in [Blacksmith Dashboard Settings](https://app.blacksmith.sh/settings) (or via CLI: `blacksmith org-token create --label daily-billing-tally`, see [Token types](https://docs.blacksmith.sh/blacksmith-cli/overview#token-types)) |
 | `SLACK_WEBHOOK_URL` | [Slack API Apps](https://api.slack.com/apps) → **Create New App** → **Incoming Webhooks** → toggle **On** → **Add New Webhook to Workspace** ([guide](https://api.slack.com/messaging/webhooks)) |
 | `MONTHLY_BUDGET_USD` | Optional total monthly budget in USD (`:warning:` at 80%, `:rotating_light:` at 100%) |
 
