@@ -1,0 +1,13 @@
+{
+  "name": "daily-billing-tally",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node daily-tally.js",
+    "dry-run": "node daily-tally.js --dry-run",
+    "test": "node --test"
+  }
+}
