@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Upload key=value pairs from a .env file to GitHub Actions secrets using `gh`.
+ * Upload key=value pairs from a .env file to GitHub Actions secrets and variables using `gh`.
  *
  * Uses only Node.js built-ins (Node 20+).
  */
@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const USAGE = `Usage: node sync-secrets.js [options]
+const USAGE = `Usage: node sync-secrets-and-vars.js [options]
 
 Options:
   -f, --file <path>      Path to .env file (default: .env)
@@ -19,6 +19,7 @@ Options:
   -e, --env <name>       Target GitHub Actions environment
       --dry-run          Print actions without calling gh
       --rename-github    Rename GITHUB_* keys to GH_* (reserved prefix)
+      --vars <keys>      Comma-separated env keys to upload as Actions variables
       --skip <keys>      Comma-separated env keys to skip
   -h, --help             Show this help message`;
 
@@ -51,20 +52,22 @@ export function parseEnv(content) {
 }
 
 /**
- * Determine which env entries should be skipped, set, or rejected before invoking gh.
+ * Determine which env entries should be skipped, set (as secret or variable), or rejected before invoking gh.
  */
-export function planSecrets(entries, { skip = [], renameGithub = false } = {}) {
+export function planSecrets(entries, { skip = [], vars = [], renameGithub = false } = {}) {
   const skipSet = new Set(skip);
+  const varSet = new Set(vars);
   const actions = [];
   const errors = [];
 
   for (const [rawKey, value] of entries) {
+    const target = varSet.has(rawKey) ? "variable" : "secret";
     if (skipSet.has(rawKey)) {
-      actions.push({ rawKey, secretName: rawKey, value, status: "skip", reason: "in --skip list" });
+      actions.push({ rawKey, secretName: rawKey, target, value, status: "skip", reason: "in --skip list" });
       continue;
     }
     if (!value) {
-      actions.push({ rawKey, secretName: rawKey, value, status: "skip", reason: "empty value" });
+      actions.push({ rawKey, secretName: rawKey, target, value, status: "skip", reason: "empty value" });
       continue;
     }
 
@@ -76,7 +79,7 @@ export function planSecrets(entries, { skip = [], renameGithub = false } = {}) {
         errors.push({
           rawKey,
           message:
-            'GitHub Actions forbids secret names starting with "GITHUB_". Re-run with --rename-github (maps to GH_*) or add it to --skip.',
+            'GitHub Actions forbids secret and variable names starting with "GITHUB_". Re-run with --rename-github (maps to GH_*) or add it to --skip.',
         });
         continue;
       }
@@ -85,12 +88,12 @@ export function planSecrets(entries, { skip = [], renameGithub = false } = {}) {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(secretName)) {
       errors.push({
         rawKey,
-        message: `Invalid GitHub secret name "${secretName}".`,
+        message: `Invalid GitHub ${target} name "${secretName}".`,
       });
       continue;
     }
 
-    actions.push({ rawKey, secretName, value, status: "set" });
+    actions.push({ rawKey, secretName, target, value, status: "set" });
   }
 
   return { actions, errors };
@@ -113,6 +116,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
       env: { type: "string", short: "e" },
       "dry-run": { type: "boolean", default: false },
       "rename-github": { type: "boolean", default: false },
+      vars: { type: "string", default: "" },
       skip: { type: "string", default: "" },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -133,9 +137,15 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const vars = opts.vars
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   const entries = parseEnv(readFile(opts.file));
   const { actions, errors } = planSecrets(entries, {
     skip,
+    vars,
     renameGithub: opts["rename-github"],
   });
 
@@ -151,17 +161,19 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
       continue;
     }
 
-    const label =
+    const tag = action.target === "variable" ? "[var]" : "[secret]";
+    const nameLabel =
       action.secretName === action.rawKey
         ? action.secretName
         : `${action.rawKey} -> ${action.secretName}`;
+    const label = `${tag} ${nameLabel}`;
 
     if (opts["dry-run"]) {
       stdout(`DRY   ${label}`);
       continue;
     }
 
-    const ghArgs = ["secret", "set", action.secretName];
+    const ghArgs = [action.target, "set", action.secretName];
     if (opts.repo) ghArgs.push("--repo", opts.repo);
     if (opts.env) ghArgs.push("--env", opts.env);
 
@@ -171,7 +183,9 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
       return 1;
     }
     if (res.status !== 0) {
-      stderr(`ERROR ${label}: ${(res.stderr || res.stdout || "gh secret set failed").trim()}`);
+      stderr(
+        `ERROR ${label}: ${(res.stderr || res.stdout || `gh ${action.target} set failed`).trim()}`
+      );
       failed++;
     } else {
       stdout(`SET   ${label}`);

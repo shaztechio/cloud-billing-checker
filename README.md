@@ -57,7 +57,7 @@ and posts a daily Slack Block Kit digest via Incoming Webhook. No `npm install` 
    - `BLACKSMITH_ORG` (optional; defaults to `GH_ORG` if unset)
    - `BLACKSMITH_ENABLED` (optional; defaults to `true` — set to `false` if you don't use Blacksmith.sh)
    - `CLOUDFLARE_INCLUDE_SUBSCRIPTIONS` (optional; defaults to `true`)
-   - `MONTHLY_BUDGET_USD` (optional; can alternatively be set as a Secret)
+   - `MONTHLY_BUDGET_USD` (optional)
 3. Add the corresponding repository **Secrets** under **Settings → Secrets and variables → Actions → Secrets**:
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
@@ -65,14 +65,13 @@ and posts a daily Slack Block Kit digest via Incoming Webhook. No `npm install` 
    - `GH_ORG_TOKEN` (mapped to `GITHUB_ORG_TOKEN` in the workflow)
    - `BLACKSMITH_API_TOKEN`
    - `SLACK_WEBHOOK_URL`
-   - `MONTHLY_BUDGET_USD` (optional)
 
-   You can sync secrets directly from `.env` using the [GitHub CLI (`gh`)](https://cli.github.com/) (after `gh auth login`):
+   You can sync both Secrets and Variables directly from `.env` using the [GitHub CLI (`gh`)](https://cli.github.com/) (after `gh auth login`):
    ```bash
-   npm run secrets:dry-run
-   npm run secrets:sync
+   npm run secrets-and-vars:dry-run
+   npm run secrets-and-vars:sync
    ```
-   Run `node sync-secrets.js --help` for custom options such as `--repo` or `--env`.
+   Run `node sync-secrets-and-vars.js --help` for custom options such as `--repo`, `--env`, `--vars`, or `--skip`.
 4. The workflow in `.github/workflows/daily-billing-tally.yml` runs daily at **00:00 UTC** on Node.js 24 (edit the `cron` expression in the workflow file to change the schedule). You can also trigger it manually from the **Actions** tab with `dry_run: true` to test.
 
 ## License
