@@ -2,7 +2,7 @@ name: Daily Billing Tally
 
 on:
   schedule:
-    # 00:00 UTC (08:00 AM UTC+8) every day
+    # 00:00 UTC every day
     - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
@@ -24,6 +24,7 @@ jobs:
           node-version: '24'
 
       - name: Install Blacksmith CLI
+        if: ${{ vars.BLACKSMITH_ENABLED != 'false' }}
         run: |
           curl -fsSL https://get.blacksmith.sh | sh
           echo "$HOME/.blacksmith/bin" >> "$GITHUB_PATH"
@@ -33,15 +34,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_INCLUDE_SUBSCRIPTIONS: 'true'
-          GITHUB_PERSONAL_USER: shazron
+          CLOUDFLARE_INCLUDE_SUBSCRIPTIONS: ${{ vars.CLOUDFLARE_INCLUDE_SUBSCRIPTIONS || 'true' }}
+          GITHUB_PERSONAL_USER: ${{ vars.GH_PERSONAL_USER }}
           GITHUB_PERSONAL_TOKEN: ${{ secrets.GH_PERSONAL_TOKEN }}
-          GITHUB_ORG: shaztechio
+          GITHUB_ORG: ${{ vars.GH_ORG }}
           GITHUB_ORG_TOKEN: ${{ secrets.GH_ORG_TOKEN }}
+          BLACKSMITH_ENABLED: ${{ vars.BLACKSMITH_ENABLED || 'true' }}
           BLACKSMITH_API_TOKEN: ${{ secrets.BLACKSMITH_API_TOKEN }}
-          BLACKSMITH_ORG: shaztechio
+          BLACKSMITH_ORG: ${{ vars.BLACKSMITH_ORG }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-          MONTHLY_BUDGET_USD: ${{ secrets.MONTHLY_BUDGET_USD }}
+          MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || secrets.MONTHLY_BUDGET_USD }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             node daily-tally.js --dry-run

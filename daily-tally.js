@@ -332,10 +332,16 @@ export async function fetchGitHubBilling(
   getJson = httpGetJson
 ) {
   if (!token || !account) {
+    const envHint =
+      scope === "user"
+        ? "Set GITHUB_PERSONAL_USER and GITHUB_PERSONAL_TOKEN to enable"
+        : scope === "org"
+          ? "Set GITHUB_ORG and GITHUB_ORG_TOKEN to enable"
+          : `Set token and account to enable ${displayName}`;
     return makeResult({
       name: displayName,
       skipped: true,
-      notes: [`Set token and account to enable ${displayName}`],
+      notes: [envHint],
     });
   }
 
@@ -378,29 +384,17 @@ export async function fetchGitHubBilling(
 }
 
 export function fetchGitHubPersonal(asOf, env = process.env, getJson = httpGetJson) {
-  const account = (env.GITHUB_PERSONAL_USER || "shazron").trim() || "shazron";
+  const account = (env.GITHUB_PERSONAL_USER || "").trim();
   const token = (env.GITHUB_PERSONAL_TOKEN || "").trim() || (env.GITHUB_TOKEN || "").trim();
-  return fetchGitHubBilling(
-    "user",
-    account,
-    token,
-    `GitHub Personal (${account})`,
-    asOf,
-    getJson
-  );
+  const displayName = account ? `GitHub Personal (${account})` : "GitHub Personal";
+  return fetchGitHubBilling("user", account, token, displayName, asOf, getJson);
 }
 
 export function fetchGitHubOrg(asOf, env = process.env, getJson = httpGetJson) {
-  const account = (env.GITHUB_ORG || "shaztechio").trim() || "shaztechio";
+  const account = (env.GITHUB_ORG || "").trim();
   const token = (env.GITHUB_ORG_TOKEN || "").trim() || (env.GITHUB_TOKEN || "").trim();
-  return fetchGitHubBilling(
-    "org",
-    account,
-    token,
-    `GitHub Org (${account})`,
-    asOf,
-    getJson
-  );
+  const displayName = account ? `GitHub Org (${account})` : "GitHub Org";
+  return fetchGitHubBilling("org", account, token, displayName, asOf, getJson);
 }
 
 // ---------------------------------------------------------------------------

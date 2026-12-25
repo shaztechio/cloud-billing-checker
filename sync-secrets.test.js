@@ -126,7 +126,7 @@ describe("main", () => {
     const calls = [];
 
     const code = await main(
-      ["--repo", "shaztechio/cloud-billing-checker", "--env", "production", "--rename-github"],
+      ["--repo", "example-org/cloud-billing-checker", "--env", "production", "--rename-github"],
       {
         fileExists: () => true,
         readFile: () => "GITHUB_ORG_TOKEN=org-secret-val\nCLOUDFLARE_API_TOKEN=cf-secret-val\n",
@@ -148,7 +148,7 @@ describe("main", () => {
           "set",
           "GH_ORG_TOKEN",
           "--repo",
-          "shaztechio/cloud-billing-checker",
+          "example-org/cloud-billing-checker",
           "--env",
           "production",
         ],
@@ -160,7 +160,7 @@ describe("main", () => {
           "set",
           "CLOUDFLARE_API_TOKEN",
           "--repo",
-          "shaztechio/cloud-billing-checker",
+          "example-org/cloud-billing-checker",
           "--env",
           "production",
         ],

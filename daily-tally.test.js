@@ -6,6 +6,8 @@ import {
   computeSummary,
   fetchBlacksmith,
   fetchGitHubBilling,
+  fetchGitHubOrg,
+  fetchGitHubPersonal,
   main,
   parseBlacksmithStorage,
   parseBlacksmithUsage,
@@ -160,9 +162,9 @@ describe("GitHub parsing", () => {
 
     const res = await fetchGitHubBilling(
       "user",
-      "shazron",
+      "octocat",
       "tok",
-      "GitHub Personal (shazron)",
+      "GitHub Personal (octocat)",
       parseIsoDate("2026-12-01"),
       mockGetJson
     );
@@ -171,6 +173,17 @@ describe("GitHub parsing", () => {
     assert.match(calls[1], /year=2026&month=11&day=30/);
     assert.ok(Math.abs(res.mtdCost - 1.0) < 1e-9);
     assert.ok(Math.abs(res.yesterdayCost - 3.5) < 1e-9);
+  });
+
+  it("skips GitHub personal and org checks when account env vars are unset", async () => {
+    const asOf = parseIsoDate("2026-12-20");
+    const personal = await fetchGitHubPersonal(asOf, { GITHUB_PERSONAL_TOKEN: "tok" });
+    assert.equal(personal.skipped, true);
+    assert.equal(personal.name, "GitHub Personal");
+
+    const org = await fetchGitHubOrg(asOf, { GITHUB_ORG_TOKEN: "tok" });
+    assert.equal(org.skipped, true);
+    assert.equal(org.name, "GitHub Org");
   });
 });
 
@@ -217,7 +230,7 @@ describe("Blacksmith parsing", () => {
 
     const res = fetchBlacksmith(
       parseIsoDate("2026-12-20"),
-      { BLACKSMITH_API_TOKEN: "bs-token", GITHUB_ORG: "shaztechio" },
+      { BLACKSMITH_API_TOKEN: "bs-token", GITHUB_ORG: "example-org" },
       mockSpawn
     );
 
@@ -230,7 +243,7 @@ describe("Blacksmith parsing", () => {
       "-",
       "--non-interactive",
       "--organization",
-      "shaztechio",
+      "example-org",
     ]);
     assert.equal(calls[0].options.input, "bs-token\n");
     assert.ok(Math.abs(res.mtdCost - 5.75) < 1e-9);
@@ -255,7 +268,7 @@ describe("Summary, Slack formatting, and CLI", () => {
         skipped: false,
       },
       {
-        name: "GitHub Personal (shazron)",
+        name: "GitHub Personal (octocat)",
         mtdCost: 0.0,
         yesterdayCost: 0.0,
         fixedMonthlyCost: 0.0,
@@ -266,7 +279,7 @@ describe("Summary, Slack formatting, and CLI", () => {
         skipped: false,
       },
       {
-        name: "GitHub Org (shaztechio)",
+        name: "GitHub Org (example-org)",
         mtdCost: 0,
         yesterdayCost: null,
         fixedMonthlyCost: 0,
@@ -326,7 +339,7 @@ describe("Summary, Slack formatting, and CLI", () => {
         skipped: false,
       }),
       fetchGitHubPersonal: async () => ({
-        name: "GitHub Personal (shazron)",
+        name: "GitHub Personal (octocat)",
         mtdCost: 0.0,
         yesterdayCost: 0.0,
         fixedMonthlyCost: 0,
@@ -337,7 +350,7 @@ describe("Summary, Slack formatting, and CLI", () => {
         skipped: false,
       }),
       fetchGitHubOrg: async () => ({
-        name: "GitHub Org (shaztechio)",
+        name: "GitHub Org (example-org)",
         mtdCost: 4.0,
         yesterdayCost: 1.0,
         fixedMonthlyCost: 0,

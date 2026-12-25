@@ -1,6 +1,7 @@
 {
   "name": "daily-billing-tally",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
@@ -9,7 +10,7 @@
     "start": "node daily-tally.js",
     "dry-run": "node daily-tally.js --dry-run",
     "test": "node --test",
-    "secrets:dry-run": "node sync-secrets.js --dry-run --rename-github --skip CLOUDFLARE_INCLUDE_SUBSCRIPTIONS,GITHUB_PERSONAL_USER,GITHUB_ORG",
-    "secrets:sync": "node sync-secrets.js --rename-github --skip CLOUDFLARE_INCLUDE_SUBSCRIPTIONS,GITHUB_PERSONAL_USER,GITHUB_ORG"
+    "secrets:dry-run": "node sync-secrets.js --dry-run --rename-github --skip CLOUDFLARE_INCLUDE_SUBSCRIPTIONS,GITHUB_PERSONAL_USER,GITHUB_ORG,BLACKSMITH_ORG,BLACKSMITH_ENABLED",
+    "secrets:sync": "node sync-secrets.js --rename-github --skip CLOUDFLARE_INCLUDE_SUBSCRIPTIONS,GITHUB_PERSONAL_USER,GITHUB_ORG,BLACKSMITH_ORG,BLACKSMITH_ENABLED"
   }
 }
