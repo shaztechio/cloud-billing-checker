@@ -21,7 +21,7 @@ describe("daily-tally CLI", () => {
     assert.equal(code1, 0);
     assert.deepEqual(out1, ["true"]);
 
-    const disabledBsYaml = SAMPLE_YAML.replace("blacksmith:\n    enabled: true", "blacksmith:\n    enabled: false");
+    const disabledBsYaml = SAMPLE_YAML.replace(/blacksmith:\r?\n(\s+)enabled:\s*true/, "blacksmith:\n$1enabled: false");
     const out2 = [];
     const code2 = await cliMain(["--needs-blacksmith"], {
       env: { BILLING_CONFIG_YAML: disabledBsYaml },
