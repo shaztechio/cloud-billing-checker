@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/shaztechio/cloud-billing-checker/accounts.schema.json",
+  "title": "Cloud Billing Checker Configuration",
+  "description": "Multi-account billing checker configuration in YAML format.",
+  "type": "object",
+  "required": ["version", "providers"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Configuration schema version (must be 1)."
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Default global settings for billing runs and Slack output.",
+      "properties": {
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 4,
+          "description": "Maximum number of concurrent account billing checks."
+        },
+        "monthlyBudgetUsd": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Optional global monthly budget warning threshold in USD."
+        },
+        "groupBy": {
+          "type": "string",
+          "enum": ["none", "provider", "group"],
+          "default": "provider",
+          "description": "How accounts are grouped in the Slack digest."
+        },
+        "showSkipped": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to render disabled/skipped accounts in Slack output."
+        }
+      }
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Accounts grouped by cloud/billing provider.",
+      "properties": {
+        "cloudflare": {
+          "type": "array",
+          "description": "Cloudflare accounts to check.",
+          "items": {
+            "$ref": "#/$defs/cloudflareAccount"
+          }
+        },
+        "githubPersonal": {
+          "type": "array",
+          "description": "GitHub Personal accounts to check.",
+          "items": {
+            "$ref": "#/$defs/githubAccount"
+          }
+        },
+        "githubOrg": {
+          "type": "array",
+          "description": "GitHub Organizations to check.",
+          "items": {
+            "$ref": "#/$defs/githubAccount"
+          }
+        },
+        "blacksmith": {
+          "$ref": "#/$defs/blacksmithAccount",
+          "description": "Single Blacksmith.sh account configuration."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "envVarName": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "description": "Environment variable name holding a value or secret."
+    },
+    "accountSlug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Unique lowercase account identifier."
+    },
+    "cloudflareAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokenEnv"],
+      "oneOf": [
+        { "required": ["accountId"] },
+        { "required": ["accountIdEnv"] }
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/accountSlug"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Set to false to disable checking this account."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name shown in Slack and CLI output."
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional grouping label (e.g. Work, Personal)."
+        },
+        "budgetUsd": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Optional monthly budget warning threshold in USD for this account."
+        },
+        "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Cloudflare 32-character account ID (literal)."
+        },
+        "accountIdEnv": {
+          "$ref": "#/$defs/envVarName",
+          "description": "Env var containing the Cloudflare 32-character account ID."
+        },
+        "tokenEnv": {
+          "$ref": "#/$defs/envVarName",
+          "description": "Env var containing the Cloudflare API token (Account -> Billing: Read)."
+        },
+        "includeSubscriptions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to include fixed monthly plan subscriptions."
+        }
+      }
+    },
+    "githubAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokenEnv"],
+      "oneOf": [
+        { "required": ["account"] },
+        { "required": ["accountEnv"] }
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/accountSlug"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Set to false to disable checking this account."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name shown in Slack and CLI output."
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional grouping label (e.g. Work, Personal)."
+        },
+        "budgetUsd": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Optional monthly budget warning threshold in USD for this account."
+        },
+        "account": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GitHub username or organization slug (literal)."
+        },
+        "accountEnv": {
+          "$ref": "#/$defs/envVarName",
+          "description": "Env var containing the GitHub username or organization slug."
+        },
+        "tokenEnv": {
+          "$ref": "#/$defs/envVarName",
+          "description": "Env var containing the GitHub PAT."
+        }
+      }
+    },
+    "blacksmithAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "not": {
+        "required": ["org", "orgEnv"]
+      },
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/accountSlug"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Set to false to disable checking Blacksmith.sh."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name shown in Slack and CLI output."
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional grouping label (e.g. Work, Personal)."
+        },
+        "budgetUsd": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Optional monthly budget warning threshold in USD for this account."
+        },
+        "org": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional Blacksmith organization slug (literal)."
+        },
+        "orgEnv": {
+          "$ref": "#/$defs/envVarName",
+          "description": "Optional env var containing the Blacksmith organization slug."
+        },
+        "tokenEnv": {
+          "$ref": "#/$defs/envVarName",
+          "description": "Optional env var containing the Blacksmith API / org token."
+        },
+        "bin": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional path or binary name for the blacksmith CLI (default: blacksmith)."
+        }
+      }
+    }
+  }
+}

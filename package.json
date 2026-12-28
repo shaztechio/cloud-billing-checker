@@ -9,8 +9,12 @@
   "scripts": {
     "start": "node daily-tally.js",
     "dry-run": "node daily-tally.js --dry-run",
+    "validate": "node daily-tally.js --validate",
+    "list-accounts": "node daily-tally.js --list-accounts",
+    "env:init": "node generate-env.js --out .env --merge",
+    "env:example": "node generate-env.js --config accounts.example.yaml --out .env.example --force",
     "test": "node --test",
-    "secrets-and-vars:dry-run": "node sync-secrets-and-vars.js --dry-run --rename-github --vars CLOUDFLARE_INCLUDE_SUBSCRIPTIONS,GITHUB_PERSONAL_USER,GITHUB_ORG,BLACKSMITH_ORG,BLACKSMITH_ENABLED,MONTHLY_BUDGET_USD",
-    "secrets-and-vars:sync": "node sync-secrets-and-vars.js --rename-github --vars CLOUDFLARE_INCLUDE_SUBSCRIPTIONS,GITHUB_PERSONAL_USER,GITHUB_ORG,BLACKSMITH_ORG,BLACKSMITH_ENABLED,MONTHLY_BUDGET_USD"
+    "secrets-and-vars:dry-run": "node sync-secrets-and-vars.js --dry-run",
+    "secrets-and-vars:sync": "node sync-secrets-and-vars.js"
   }
 }
