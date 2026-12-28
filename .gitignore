@@ -1,5 +1,9 @@
 .env
 .env.*
-!.env.example
+accounts.yaml
+accounts.yml
+accounts.*.yaml
+accounts.*.yml
+!accounts.example.yaml
 node_modules/
 .DS_Store

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=./accounts.schema.json
+# Copy this file to accounts.yaml (gitignored) and customize for your accounts.
+# Then run: npm run env:init
+version: 1
+
+defaults:
+  concurrency: 4
+  monthlyBudgetUsd: 500
+  groupBy: provider   # "none" | "provider" | "group"
+  showSkipped: false
+
+providers:
+  cloudflare:
+    - id: cf-prod
+      enabled: true
+      name: Cloudflare (Prod)
+      group: Work
+      accountIdEnv: CF_PROD_ACCOUNT_ID
+      tokenEnv: CF_PROD_API_TOKEN
+      includeSubscriptions: true
+      budgetUsd: 150
+
+    - id: cf-personal
+      enabled: true
+      name: Cloudflare (Personal)
+      group: Personal
+      accountIdEnv: CF_PERSONAL_ACCOUNT_ID
+      tokenEnv: CF_PERSONAL_API_TOKEN
+      includeSubscriptions: false
+
+  githubPersonal:
+    - id: gh-alice
+      enabled: true
+      name: GitHub Personal (alice)
+      group: Personal
+      account: alice
+      tokenEnv: GH_PERSONAL_ALICE_TOKEN
+
+    - id: gh-alice-alt
+      enabled: false
+      account: alice-alt
+      tokenEnv: GH_PERSONAL_ALT_TOKEN
+
+  githubOrg:
+    - id: gh-org-acme
+      enabled: true
+      name: GitHub Org (acme)
+      group: Work
+      account: acme
+      tokenEnv: GH_ORG_ACME_TOKEN
+
+    - id: gh-org-labs
+      enabled: true
+      group: Work
+      account: acme-labs
+      tokenEnv: GH_ORG_ACME_TOKEN   # Multiple accounts can share one tokenEnv
+
+  # Single Blacksmith.sh account
+  blacksmith:
+    enabled: true
+    name: Blacksmith.sh (acme)
+    group: Work
+    org: acme
+    tokenEnv: BLACKSMITH_API_TOKEN
