@@ -38,8 +38,17 @@ jobs:
         env:
           BILLING_CONFIG_YAML: ${{ vars.BILLING_CONFIG_YAML }}
           BILLING_SECRETS_JSON: ${{ secrets.BILLING_SECRETS_JSON }}
+          INPUT_GROUP: ${{ inputs.group }}
+          INPUT_ACCOUNT: ${{ inputs.account }}
         run: |
-          NEEDED=$(node daily-tally.js --needs-blacksmith)
+          ARGS=(--needs-blacksmith)
+          if [ -n "$INPUT_GROUP" ]; then
+            ARGS+=(--group "$INPUT_GROUP")
+          fi
+          if [ -n "$INPUT_ACCOUNT" ]; then
+            ARGS+=(--account "$INPUT_ACCOUNT")
+          fi
+          NEEDED=$(node daily-tally.js "${ARGS[@]}")
           echo "needed=$NEEDED" >> "$GITHUB_OUTPUT"
 
       - name: Install Blacksmith CLI
@@ -54,15 +63,19 @@ jobs:
           BILLING_CONFIG_YAML: ${{ vars.BILLING_CONFIG_YAML }}
           BILLING_SECRETS_JSON: ${{ secrets.BILLING_SECRETS_JSON }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_GROUP: ${{ inputs.group }}
+          INPUT_ACCOUNT: ${{ inputs.account }}
         run: |
           ARGS=()
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
             ARGS+=(--dry-run)
           fi
-          if [ -n "${{ inputs.group }}" ]; then
-            ARGS+=(--group "${{ inputs.group }}")
+          if [ -n "$INPUT_GROUP" ]; then
+            ARGS+=(--group "$INPUT_GROUP")
           fi
-          if [ -n "${{ inputs.account }}" ]; then
-            ARGS+=(--account "${{ inputs.account }}")
+          if [ -n "$INPUT_ACCOUNT" ]; then
+            ARGS+=(--account "$INPUT_ACCOUNT")
           fi
           node daily-tally.js "${ARGS[@]}"
